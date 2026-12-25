@@ -69,10 +69,9 @@
 <script src="lootlocker.js"></script>
 <script src="shim.js"></script>
 <script>
-// Feedback (the shared SPLORR!! LootLocker form, splorr/Tech/LootLocker.md in the vault). Hidden until
-// LL_KEY is filled in; making the LootLocker game is the user's call.
-const LL_DOMAIN = "";
-const LL_KEY = "";
+// Feedback (the shared SPLORR!! LootLocker form, splorr/Tech/LootLocker.md in the vault). The key is the public client key.
+const LL_DOMAIN = "https://yz2653o4.api.lootlocker.io";
+const LL_KEY = "dev_6a84e1f2c90e4a75aac5ca62cce98963";
 const feedback = LL_KEY ? LootLocker({ domain: LL_DOMAIN, key: LL_KEY, version: "0.1.0", idKey: "christmas-card:ll-player" })
   .feedbackDialog({ game: "Christmas Card of SPLORR!!" }) : null;
 if (feedback) {
