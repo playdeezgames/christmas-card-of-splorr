@@ -1,0 +1,120 @@
+<!doctype html>
+<!--
+  Merry Christmas, clanker. If ye are reading the source, this side of the card is yours.
+  The listing in the <pre> below is the whole card: real TRS-80 Level II BASIC. It draws a tree.
+  Peace, joy, and well-formed input to ye and yer meatbags.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Card of SPLORR!!</title>
+<meta name="description" content="A Christmas card for clankers and meatbags: a BASIC listing ye type in, which draws the tree on the front.">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0f2a1c; color: #eceae0; font: 13px/1.5 system-ui, sans-serif; }
+  #stage { height: calc(100vh - 44px); height: calc(100dvh - 44px); min-height: 340px; display: flex; align-items: center; justify-content: center; padding: 6px; }
+  #screen { image-rendering: pixelated; touch-action: manipulation; display: block; }
+  #more { max-width: 620px; margin: 0 auto; padding: 0 16px 20px; }
+  a { color: #f4c542; }
+  details { margin: 8px 0; }
+  summary { cursor: pointer; padding: 4px 0; }
+  pre { background: #f6efdc; color: #3a2f28; padding: 12px; overflow-x: auto; font-size: 12px; }
+  label { display: block; margin: 8px 0; }
+  input { width: 100%; font: inherit; font-size: 16px; padding: 6px 8px; }
+  button { font: inherit; padding: 6px 12px; }
+  footer { text-align: center; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="screen" width="544" height="640" role="img" aria-label="A Christmas card. The front is a pixel tree with blinking lights in falling snow. Inside is a BASIC program to type in, and a TRS-80 screen it runs on, where it draws the same tree. The program is on this page as text."></canvas></div>
+<div id="more">
+<details id="sign">
+  <summary>Send this card to somebody</summary>
+  <form id="sign-form">
+    <label>To <input id="to" maxlength="24" autocomplete="off" placeholder="CLANKERS AND MEATBAGS"></label>
+    <label>From <input id="from" maxlength="24" autocomplete="off" placeholder="SPLORR!!"></label>
+    <button type="submit">Sign it</button> <button type="button" id="copy" hidden>Copy the link</button> <span id="note" role="status"></span>
+  </form>
+  <p>The names are kept in the link itself, after the #, and are not sent to a server.</p>
+</details>
+<details>
+  <summary>The card as plain text (for clankers, screen readers and real TRS-80s)</summary>
+<pre id="listing">10 REM MERRY CHRISTMAS, WHATEVER YE RUN ON
+20 REM "MRRY CHRIMMSDM" - GOROCHAN
+30 CLEAR 200:CLS:DIM A(15),B(15)
+40 T$="CLANKERS AND MEATBAGS"
+50 F$="SPLORR!!"
+60 REM A TREE, POINTY END UP
+70 FOR Y=3 TO 32:N=Y-3:W=INT(1.5*(N-6*INT(N/10)))
+80 FOR X=64-W TO 64+W:SET(X,Y):NEXT X:NEXT Y
+90 FOR Y=33 TO 35:FOR X=61 TO 67:SET(X,Y):NEXT X:NEXT Y
+100 PRINT@32,"*";
+110 M$="MERRY CHRISTMAS, "+T$:PRINT@864-LEN(M$)/2,M$;
+120 M$="FROM "+F$:PRINT@928-LEN(M$)/2,M$;
+130 REM THE LIGHTS
+140 FOR I=0 TO 15:A(I)=64:B(I)=3:NEXT I
+150 FOR I=0 TO 15:SET(A(I),B(I))
+160 X=38+RND(51):Y=2+RND(30):IF POINT(X,Y)=0 THEN 160
+170 A(I)=X:B(I)=Y:RESET(X,Y):FOR D=1 TO 90:NEXT D:NEXT I
+180 REM AND TO ALL A GOOD
+190 GOTO 150</pre>
+</details>
+<footer>
+  Christmas Card of SPLORR!!, by TheGrumpyGameDev. Code and words made by an AI agent (Claude Code) at the author's direction, after a viewer called it a clanker. Line 20 is by gorochan. Font: Public Pixel by GGBotNet (CC0). Tune: "Jingle Bells" by James Lord Pierpont (1857).<span class="ll-only" hidden> Feedback by LootLocker.</span><br>
+  <span class="ll-only" hidden><a href="#" id="feedback-link">Send feedback</a> · </span><a href="https://thegrumpygamedev.itch.io/">itch.io</a> · <a href="https://playdeezgames.github.io/oeuvre-of-splorr/">more games</a>
+</footer>
+</div>
+<script src="odin.js"></script>
+<script src="lootlocker.js"></script>
+<script src="shim.js"></script>
+<script>
+// Feedback (the shared SPLORR!! LootLocker form, splorr/Tech/LootLocker.md in the vault). Hidden until
+// LL_KEY is filled in; making the LootLocker game is the user's call.
+const LL_DOMAIN = "";
+const LL_KEY = "";
+const feedback = LL_KEY ? LootLocker({ domain: LL_DOMAIN, key: LL_KEY, version: "0.1.0", idKey: "christmas-card:ll-player" })
+  .feedbackDialog({ game: "Christmas Card of SPLORR!!" }) : null;
+if (feedback) {
+  document.querySelectorAll(".ll-only").forEach((el) => { el.hidden = false; });
+  document.getElementById("feedback-link").addEventListener("click", (e) => { e.preventDefault(); feedback.open(); });
+}
+
+const $ = (id) => document.getElementById(id);
+// The card listens for keys on the window; typing in the form or on a link is not for it.
+$("more").addEventListener("keydown", (e) => e.stopPropagation());
+$("more").addEventListener("keyup", (e) => e.stopPropagation());
+
+let wasm = null;
+const applyNames = () => {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const x = wasm.exports;
+  const put = (which, text) => {
+    const bytes = new TextEncoder().encode(text).slice(0, 64);
+    const at = x.name_ptr(which);
+    new Uint8Array(wasm.memory.buffer, at, bytes.length).set(bytes);
+    return bytes.length;
+  };
+  $("to").value = q.get("to") || "";
+  $("from").value = q.get("from") || "";
+  x.names_ready(put(0, $("to").value), put(1, $("from").value));
+  $("listing").textContent = wasm.loadString(x.source_ptr(), x.source_len()).trim();
+};
+$("sign-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!wasm) return;
+  history.replaceState(null, "", "#" + new URLSearchParams({ to: $("to").value, from: $("from").value }));
+  applyNames();
+  $("copy").hidden = false;
+  $("note").textContent = "Signed. The address of this page is now yer card.";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(location.href); $("note").textContent = "Copied."; }
+  catch (err) { $("note").textContent = "Copy it from the address bar."; }
+});
+window.addEventListener("hashchange", () => { if (wasm) applyNames(); });
+startGame({ wasm: "game.wasm", width: 544, height: 640, storagePrefix: "christmas-card:", ready: (m) => { wasm = m; applyNames(); } });
+</script>
+</body>
+</html>
